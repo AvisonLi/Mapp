@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 import { getSchools } from '../services/SSchoolService';
 import translations from '../utils/i18n';
 import { LanguageContext } from '../utils/LanguageContext';
@@ -10,12 +11,13 @@ export default function HomeScreen({ navigation }) {
   const [sortBy, setSortBy] = useState('name');
   const [searchQuery, setSearchQuery] = useState('');
   const [favourites, setFavourites] = useState([]);
+  const [category, setCategory] = useState('all');
 
   useEffect(() => {
     const loadSchools = async () => {
       try {
         const data = await getSchools();
-        console.log("Loaded schools:", data.length);
+        console.log("Sample school:", data[0]); // check fields
         setSchools(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Failed to load schools:", error);
@@ -43,35 +45,57 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
+  // Search + Category filter (independent + combined)
   const filteredSchools = schools.filter((school) => {
-    const nameEn = (school["ENGLISH NAME"] || "").toLowerCase();
-    const nameZh = (school["中文名稱"] || "").toLowerCase();
-    const districtEn = (school["DISTRICT"] || "").toLowerCase();
-    const districtZh = (school["分區"] || "").toLowerCase();
     const query = searchQuery.toLowerCase();
 
-    return (
-      nameEn.includes(query) ||
-      nameZh.includes(query) ||
-      districtEn.includes(query) ||
-      districtZh.includes(query)
-    );
-  });
+    const matchesSearch =
+      !searchQuery ||
+      (school["ENGLISH NAME"] || "").toLowerCase().includes(query) ||
+      (school["中文名稱"] || "").includes(searchQuery) ||
+      (school["DISTRICT"] || "").toLowerCase().includes(query) ||
+      (school["分區"] || "").includes(searchQuery);
 
+    const matchesCategory =
+      category === 'all' ||
+      (category === 'primary' && school["SCHOOL LEVEL"] === "PRIMARY") ||
+      (category === 'secondary' && school["SCHOOL LEVEL"] === "SECONDARY") ||
+      (category === 'kindergarten' && school["SCHOOL LEVEL"] === "KINDERGARTEN");
+
+    return matchesSearch && matchesCategory;
+  });
 
   const renderItem = ({ item }) => {
     const isFav = favourites.find(fav => fav["SCHOOL NO."] === item["SCHOOL NO."]);
+    const isChinese = language === 'zh-hant' || language === 'zh-hans';
+
     return (
       <View style={styles.card}>
         <TouchableOpacity
           onPress={() => navigation.navigate('Details', { school: item })}
         >
-          <Text style={styles.schoolName}>
-            {language === 'en' ? item["ENGLISH NAME"] : item["中文名稱"]}
+<Text style={styles.schoolName}>
+  {language === 'en'
+    ? `Name: ${item["ENGLISH NAME"] || "N/A"}`
+    : `名稱: ${item["中文名稱"] || "N/A"}`}
+</Text>
+
+<Text style={styles.schoolInfo}>
+  {language === 'en'
+    ? `District: ${item["DISTRICT"] || "N/A"}`
+    : `分區: ${item["分區"] || "N/A"}`}
+</Text>
+
+          <Text style={styles.schoolInfo}>
+            {language === 'en'
+              ? `Address: ${item["ENGLISH ADDRESS"]}`
+              : `地址: ${item["中文地址"]}`}
           </Text>
-          <Text style={styles.schoolInfo}>{translations[language].district}: {item["DISTRICT"]}</Text>
-          <Text style={styles.schoolInfo}>{translations[language].address}: {item["ENGLISH ADDRESS"]}</Text>
-          <Text style={styles.schoolInfo}>{translations[language].telephone}: {item["TELEPHONE"]}</Text>
+          <Text style={styles.schoolInfo}>
+            {language === 'en'
+              ? `Telephone: ${item["TELEPHONE"]}`
+              : `電話: ${item["電話"]}`}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => toggleFavourite(item)}>
@@ -85,13 +109,35 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      {/* Search bar */}
       <TextInput
         style={styles.searchBar}
-        placeholder="Search by name or district"
+        placeholder={
+          language === 'en'
+            ? "Search by name or district"
+            : "按名稱或地區搜尋"
+        }
         value={searchQuery}
         onChangeText={setSearchQuery}
       />
 
+      {/* Category Picker */}
+      <View style={styles.pickerContainer}>
+        <Picker
+          selectedValue={category}
+          onValueChange={(value) => setCategory(value)}
+          itemStyle={styles.pickerItem}
+          style={styles.picker}
+          dropdownIconColor="#000"
+        >
+          <Picker.Item label={language === 'en' ? "All" : "全部"} value="all" />
+          <Picker.Item label={language === 'en' ? "Kindergarten" : "幼稚園"} value="kindergarten" />
+          <Picker.Item label={language === 'en' ? "Primary" : "小學"} value="primary" />
+          <Picker.Item label={language === 'en' ? "Secondary" : "中學"} value="secondary" />
+        </Picker>
+      </View>
+
+      {/* Navigation buttons */}
       <TouchableOpacity
         style={styles.navButton}
         onPress={() => navigation.navigate('Favourites', { favourites })}
@@ -122,6 +168,7 @@ export default function HomeScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
+      {/* School list */}
       <FlatList
         data={filteredSchools}
         keyExtractor={(item, index) => item["SCHOOL NO."]?.toString() || index.toString()}
@@ -142,6 +189,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     marginVertical: 10,
     backgroundColor: '#fff',
+    color: '#000',
+  },
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 6,
+    marginVertical: 10,
+    backgroundColor: '#fff',
+  },
+  picker: {
+    height: 55,
+    fontSize: 5,
+    width: '100%',
+    color: '#000', // ensures labels are visible
   },
   navButton: {
     padding: 10,

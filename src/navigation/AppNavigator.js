@@ -8,6 +8,7 @@ import FavouritesScreen from '../screens/FScreen';
 import MapScreen from '../screens/MapScreen';
 import translations from '../utils/i18n';
 import { LanguageContext } from '../utils/LanguageContext';
+import { View, StyleSheet } from 'react-native';
 
 const Stack = createStackNavigator();
 
@@ -21,20 +22,23 @@ export default function AppNavigator() {
           initialRouteName="Home"
           screenOptions={{
             headerRight: () => (
-              <Picker
-                selectedValue={language}
-                style={{ height: 40, width: 150 }}
-                onValueChange={(value) => setLanguage(value)}
-              >
-                <Picker.Item label="English" value="en" />
-                <Picker.Item label="中文 (繁體)" value="zh" />
-                <Picker.Item label="中文 (简体)" value="zhHans" />
-              </Picker>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={language}
+                  onValueChange={(value) => setLanguage(value)}
+                  style={styles.picker}
+                  dropdownIconColor="#000"
+                >
+                  <Picker.Item label="English" value="en" />
+                  <Picker.Item label="中文 (繁體)" value="zh-hant" />
+                  <Picker.Item label="中文 (简体)" value="zh-hans" />
+                </Picker>
+              </View>
             ),
           }}
         >
           <Stack.Screen name="Home" component={HomeScreen} options={{ title: '' }} />
-          <Stack.Screen name="Details" component={DetailsScreen} options={{ title: translations[language].name }} />
+          <Stack.Screen name="Details" component={DetailsScreen} options={{ title: translations[language].detailsTitle }} />
           <Stack.Screen name="Favourites" component={FavouritesScreen} options={{ title: translations[language].favourites }} />
           <Stack.Screen name="Map" component={MapScreen} options={{ title: translations[language].mapTitle }} />
         </Stack.Navigator>
@@ -42,4 +46,21 @@ export default function AppNavigator() {
     </LanguageContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  pickerContainer: {
+    width: 150,
+    marginRight: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 6,
+    backgroundColor: '#fff',
+  },
+  picker: {
+    height: 55,
+    fontSize: 5,
+    width: '100%',
+    color: '#000',
+  },
+});
 

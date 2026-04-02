@@ -41,7 +41,13 @@ export const getSchoolsFromDB = (callback) => {
       for (let i = 0; i < rows.length; i++) {
         schools.push(rows.item(i));
       }
-      callback(schools);
+      // Deduplicate by school_name
+      const unique = schools.filter(
+        (s, index, self) =>
+          index === self.findIndex(t => t.school_name === s.school_name)
+      );
+      callback(unique);
     });
   });
 };
+
