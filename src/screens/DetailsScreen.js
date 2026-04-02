@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
 
@@ -7,18 +7,52 @@ export default function DetailsScreen({ route }) {
   const { language } = useContext(LanguageContext);
   const { school } = route.params;
 
+  // Pick fields based on language
+  const name = language === 'en' ? school["ENGLISH NAME"] : school["中文名稱"];
+  const category = language === 'en' ? school["ENGLISH CATEGORY"] : school["中文類別"];
+  const address = language === 'en' ? school["ENGLISH ADDRESS"] : school["中文地址"];
+  const district = language === 'en' ? school["DISTRICT"] : school["分區"];
+  const finance = language === 'en' ? school["FINANCE TYPE"] : school["資助種類"];
+  const level = language === 'en' ? school["SCHOOL LEVEL"] : school["學校類型"];
+  const gender = language === 'en' ? school["STUDENTS GENDER"] : school["就讀學生性別"];
+  const session = language === 'en' ? school["SESSION"] : school["學校授課時間"];
+  const religion = language === 'en' ? school["RELIGION"] : school["宗教"];
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.name}>{school.school_name}</Text>
-      <Text style={styles.info}>{translations[language].district}: {school.district}</Text>
-      <Text style={styles.info}>{translations[language].address}: {school.address}</Text>
-      <Text style={styles.info}>{translations[language].telephone}: {school.telephone}</Text>
-    </View>
+    <ScrollView style={styles.container}>
+      {/* School name */}
+      <Text style={styles.name}>{name}</Text>
+
+      {/* Category */}
+      <Text style={styles.info}>{translations[language].name}: {category}</Text>
+
+      {/* Address */}
+      <Text style={styles.info}>{translations[language].address}: {address}</Text>
+
+      {/* District */}
+      <Text style={styles.info}>{translations[language].district}: {district}</Text>
+
+      {/* Contact */}
+      <Text style={styles.info}>{translations[language].telephone}: {school["TELEPHONE"]}</Text>
+      <Text style={styles.info}>Fax: {school["FAX NUMBER"]}</Text>
+      <Text style={styles.info}>Website: {school["WEBSITE"]}</Text>
+
+      {/* Other details */}
+      <Text style={styles.info}>Finance Type: {finance}</Text>
+      <Text style={styles.info}>School Level: {level}</Text>
+      <Text style={styles.info}>Students Gender: {gender}</Text>
+      <Text style={styles.info}>Session: {session}</Text>
+      <Text style={styles.info}>Religion: {religion}</Text>
+
+      {/* Coordinates */}
+      <Text style={styles.info}>Latitude: {school["LATITUDE"]}</Text>
+      <Text style={styles.info}>Longitude: {school["LONGITUDE"]}</Text>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },
-  name: { fontSize: 20, fontWeight: 'bold', marginBottom: 12 },
-  info: { fontSize: 16, marginBottom: 8 },
+  name: { fontSize: 18, fontWeight: 'bold', marginBottom: 8 },
+  info: { fontSize: 14, marginBottom: 6 },
 });

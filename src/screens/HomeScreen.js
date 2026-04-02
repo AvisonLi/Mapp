@@ -121,8 +121,15 @@ const styles = StyleSheet.create({
     marginVertical: 5,
     borderRadius: 6,
     alignItems: 'center',
+    width: '100%'
   },
-  navText: { color: '#fff', fontSize: 16 },
+  navText: {
+    color: '#fff',
+    fontSize: 16,
+    flexShrink: 1,
+    textAlign: 'center'
+  }
+,
   segmentRow: { flexDirection: 'row', marginBottom: 10 },
   segmentButton: { flex: 1, padding: 10, borderWidth: 1, borderColor: '#ccc', alignItems: 'center' },
   segmentActive: { backgroundColor: '#2196F3' },
