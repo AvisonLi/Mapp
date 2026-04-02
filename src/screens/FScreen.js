@@ -1,26 +1,23 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
 
-export default function FavouritesScreen({ navigation }) {
+export default function FavouritesScreen({ route, navigation }) {
   const { language } = useContext(LanguageContext);
-  const [favourites, setFavourites] = useState([]); // replace with persisted storage if needed
-
-  const removeFavourite = (school) => {
-    setFavourites(favourites.filter(fav => fav.school_name !== school.school_name));
-  };
+  const favourites = route.params?.favourites || [];
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
       style={styles.card}
       onPress={() => navigation.navigate('Details', { school: item })}
     >
-      <Text style={styles.schoolName}>{item.school_name}</Text>
-      <Text style={styles.schoolInfo}>{translations[language].district}: {item.district}</Text>
-      <TouchableOpacity onPress={() => removeFavourite(item)}>
-        <Text style={styles.remove}>{translations[language].removed}</Text>
-      </TouchableOpacity>
+      <Text style={styles.schoolName}>
+        {language === 'en' ? item["ENGLISH NAME"] : item["中文名稱"]}
+      </Text>
+      <Text style={styles.schoolInfo}>{translations[language].district}: {item["DISTRICT"]}</Text>
+      <Text style={styles.schoolInfo}>{translations[language].address}: {item["ENGLISH ADDRESS"]}</Text>
+      <Text style={styles.schoolInfo}>{translations[language].telephone}: {item["TELEPHONE"]}</Text>
     </TouchableOpacity>
   );
 
@@ -31,8 +28,9 @@ export default function FavouritesScreen({ navigation }) {
       ) : (
         <FlatList
           data={favourites}
-          keyExtractor={(item, index) => index.toString()}
+          keyExtractor={(item, index) => item["SCHOOL NO."]?.toString() || index.toString()}
           renderItem={renderItem}
+          contentContainerStyle={{ paddingBottom: 20 }}
         />
       )}
     </View>
@@ -45,6 +43,4 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', padding: 12, marginBottom: 10, borderRadius: 6, elevation: 2 },
   schoolName: { fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
   schoolInfo: { fontSize: 14, color: '#555' },
-  remove: { color: 'red', marginTop: 8 },
 });
-
