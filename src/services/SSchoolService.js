@@ -1,32 +1,29 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import { initDB, insertSchools, getSchoolsFromDB } from './db';
 
-const API_URL = 'https://www.edb.gov.hk/attachment/en/student-parents/sch-info/sch-search/sch-location-info/SCH_LOC_EDB.json';
+const API_URL =
+  'https://www.edb.gov.hk/attachment/en/student-parents/sch-info/sch-search/sch-location-info/SCH_LOC_EDB.json';
 
-// Cache key
-const CACHE_KEY = '@school_data';
+export const getSchools = async () => {
+  return new Promise((resolve, reject) => {
+    initDB();
 
-// Fetch schools (always returns data, from cache if offline)
-export const getSchools = async (forceRefresh = false) => {
-  try {
-    // If we have cached data and not forcing refresh, return it
-    if (!forceRefresh) {
-      const cached = await AsyncStorage.getItem(CACHE_KEY);
-      if (cached) {
-        return JSON.parse(cached);
+    getSchoolsFromDB(async (data) => {
+      if (data.length > 0) {
+        console.log('Loaded schools from DB:', data.length);
+        resolve(data);
+      } else {
+        try {
+          const response = await axios.get(API_URL);
+          const schools = response.data.schools || response.data; // handle nested JSON
+          insertSchools(schools);
+          console.log('Fetched and inserted schools:', schools.length);
+          resolve(schools);
+        } catch (error) {
+          console.error('Error fetching schools:', error);
+          reject(error);
+        }
       }
-    }
-
-    // Otherwise fetch from network
-    const response = await axios.get(API_URL);
-    const schools = response.data; // adjust if API returns nested structure (check actual JSON)
-    // Save to cache
-    await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(schools));
-    return schools;
-  } catch (error) {
-    // If network fails, try to return cached data anyway
-    const cached = await AsyncStorage.getItem(CACHE_KEY);
-    if (cached) return JSON.parse(cached);
-    throw new Error('No data and offline');
-  }
+    });
+  });
 };

@@ -1,39 +1,33 @@
-import React, { useState, useFocusEffect } from 'react';
-import { View, FlatList, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import React, { useContext, useState } from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { LanguageContext } from '../utils/LanguageContext';
+import translations from '../utils/i18n';
 
 export default function FavouritesScreen({ navigation }) {
-  const [favourites, setFavourites] = useState([]);
+  const { language } = useContext(LanguageContext);
+  const [favourites, setFavourites] = useState([]); // replace with persisted storage if needed
 
-  useFocusEffect(
-    React.useCallback(() => {
-      loadFavourites();
-    }, [])
-  );
-
-  const loadFavourites = async () => {
-    const favs = await AsyncStorage.getItem('favourites');
-    if (favs) {
-      setFavourites(JSON.parse(favs));
-    }
+  const removeFavourite = (school) => {
+    setFavourites(favourites.filter(fav => fav.school_name !== school.school_name));
   };
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
-      style={styles.item}
+      style={styles.card}
       onPress={() => navigation.navigate('Details', { school: item })}
     >
-      <Text style={styles.name}>{item.school_name}</Text>
-      <Text>{item.district}</Text>
+      <Text style={styles.schoolName}>{item.school_name}</Text>
+      <Text style={styles.schoolInfo}>{translations[language].district}: {item.district}</Text>
+      <TouchableOpacity onPress={() => removeFavourite(item)}>
+        <Text style={styles.remove}>{translations[language].removed}</Text>
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.container}>
       {favourites.length === 0 ? (
-        <Text style={styles.empty}>No favourites yet</Text>
+        <Text style={styles.empty}>{translations[language].noFavs}</Text>
       ) : (
         <FlatList
           data={favourites}
@@ -46,8 +40,11 @@ export default function FavouritesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  item: { padding: 12, borderBottomWidth: 1, borderColor: '#ccc' },
-  name: { fontSize: 16, fontWeight: 'bold' },
-  empty: { textAlign: 'center', marginTop: 50, fontSize: 16, color: '#666' },
+  container: { flex: 1, padding: 16, backgroundColor: '#f9f9f9' },
+  empty: { textAlign: 'center', marginTop: 20, fontSize: 16 },
+  card: { backgroundColor: '#fff', padding: 12, marginBottom: 10, borderRadius: 6, elevation: 2 },
+  schoolName: { fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
+  schoolInfo: { fontSize: 14, color: '#555' },
+  remove: { color: 'red', marginTop: 8 },
 });
+
