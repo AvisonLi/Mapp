@@ -91,11 +91,11 @@ export default function HomeScreen({ navigation }) {
               ? `Address: ${item["ENGLISH ADDRESS"]}`
               : `地址: ${item["中文地址"]}`}
           </Text>
-          <Text style={styles.schoolInfo}>
-            {language === 'en'
-              ? `Telephone: ${item["TELEPHONE"]}`
-              : `電話: ${item["電話"]}`}
-          </Text>
+         <Text style={styles.schoolInfo}>
+           {language === 'en'
+             ? `Telephone: ${item["TELEPHONE"] || "N/A"}`
+             : `電話: ${item["電話"] || item["TELEPHONE"] || "N/A"}`}
+         </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => toggleFavourite(item)}>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     height: 55,
     fontSize: 5,
     width: '100%',
-    color: '#000', // ensures labels are visible
+    color: '#000',
   },
   navButton: {
     padding: 10,
