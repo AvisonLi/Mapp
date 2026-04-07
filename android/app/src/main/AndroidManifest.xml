@@ -18,7 +18,7 @@
 
         <meta-data
         android:name="com.google.android.geo.API_KEY"
-        android:value="AIzaSyBqVYjITxAkgwZOZBWkhaFE62kAf9qRCp0"/>
+        android:value="AIzaSyBnWG5P9fEHeKiCtsCxZGBhLpv-hjPQ1VQ"/>
 
       <activity
         android:name=".MainActivity"
