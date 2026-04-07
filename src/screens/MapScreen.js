@@ -1,9 +1,11 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert, PermissionsAndroid, Platform } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
-import * as Location from 'expo-location';
+import Geolocation from '@react-native-community/geolocation';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
+
+const GOOGLE_MAPS_API_KEY = 'AIzaSyDxFfFC6vBzAwCAbAA8cQ8ay2O-3hPRL1w';
 
 export default function MapScreen({ route }) {
   const { language } = useContext(LanguageContext);
@@ -11,25 +13,36 @@ export default function MapScreen({ route }) {
   const [userLocation, setUserLocation] = useState(null);
 
   useEffect(() => {
-    (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert(
-          language === 'zh' ? '權限不足' : 'Permission Denied',
-          language === 'zh' ? '無法取得位置權限' : 'Location permission denied'
+    const getLocation = async () => {
+      // Android 需要手動請求權限
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
         );
-        return;
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          Alert.alert(
+            language === 'zh' ? '權限不足' : 'Permission Denied',
+            language === 'zh' ? '無法取得位置權限' : 'Location permission denied'
+          );
+          return;
+        }
       }
 
-      const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
+      Geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        },
+        (error) => {
+          console.log('Location error:', error);
+        },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 10000 }
+      );
+    };
 
-      setUserLocation({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
-      });
-    })();
+    getLocation();
   }, []);
 
   return (
@@ -37,8 +50,6 @@ export default function MapScreen({ route }) {
       <Text style={styles.title}>{translations[language].mapTitle}</Text>
       <MapView
         style={styles.map}
-        showsUserLocation={true}
-        showsMyLocationButton={true}
         initialRegion={{
           latitude: 22.3964,
           longitude: 114.1095,
@@ -57,6 +68,14 @@ export default function MapScreen({ route }) {
             description={school.address}
           />
         ))}
+
+        {userLocation && (
+          <Marker
+            coordinate={userLocation}
+            title={language === 'zh' ? '你的位置' : 'Your Location'}
+            pinColor="blue"
+          />
+        )}
       </MapView>
     </View>
   );
