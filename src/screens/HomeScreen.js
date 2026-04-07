@@ -4,6 +4,8 @@ import { Picker } from '@react-native-picker/picker';
 import { getSchools } from '../services/SSchoolService';
 import translations from '../utils/i18n';
 import { LanguageContext } from '../utils/LanguageContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 export default function HomeScreen({ navigation }) {
   const { language } = useContext(LanguageContext);
@@ -17,14 +19,26 @@ export default function HomeScreen({ navigation }) {
     const loadSchools = async () => {
       try {
         const data = await getSchools();
-        console.log("Sample school:", data[0]); // check fields
         setSchools(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Failed to load schools:", error);
       }
     };
+
+    const loadFavourites = async () => {
+      try {
+        const stored = await AsyncStorage.getItem('favourites');
+        if (stored) setFavourites(JSON.parse(stored));
+      } catch (error) {
+        console.error("Error loading favourites:", error);
+      }
+    };
+
     loadSchools();
+    loadFavourites();
   }, []);
+
+
 
   const handleSortChange = (criteria) => {
     setSortBy(criteria);
@@ -37,15 +51,25 @@ export default function HomeScreen({ navigation }) {
     setSchools(sorted);
   };
 
-  const toggleFavourite = (school) => {
-    if (favourites.find(fav => fav["SCHOOL NO."] === school["SCHOOL NO."])) {
-      setFavourites(favourites.filter(fav => fav["SCHOOL NO."] !== school["SCHOOL NO."]));
-    } else {
-      setFavourites([...favourites, school]);
-    }
-  };
 
-  // Search + Category filter (independent + combined)
+const toggleFavourite = async (school) => {
+  let updated;
+  if (favourites.find(fav => fav["SCHOOL NO."] === school["SCHOOL NO."])) {
+    updated = favourites.filter(fav => fav["SCHOOL NO."] !== school["SCHOOL NO."]);
+  } else {
+    updated = [...favourites, school];
+  }
+  setFavourites(updated);
+
+  try {
+    await AsyncStorage.setItem('favourites', JSON.stringify(updated));
+  } catch (error) {
+    console.error("Error saving favourites:", error);
+  }
+};
+
+
+
   const filteredSchools = schools.filter((school) => {
     const query = searchQuery.toLowerCase();
 
@@ -137,7 +161,6 @@ export default function HomeScreen({ navigation }) {
         </Picker>
       </View>
 
-      {/* Navigation buttons */}
       <TouchableOpacity
         style={styles.navButton}
         onPress={() => navigation.navigate('Favourites', { favourites })}
@@ -152,7 +175,6 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.navText}>{translations[language].mapTitle}</Text>
       </TouchableOpacity>
 
-      {/* Sorting segmented control */}
       <View style={styles.segmentRow}>
         <TouchableOpacity
           style={[styles.segmentButton, sortBy === 'name' && styles.segmentActive]}
@@ -168,7 +190,6 @@ export default function HomeScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      {/* School list */}
       <FlatList
         data={filteredSchools}
         keyExtractor={(item, index) => item["SCHOOL NO."]?.toString() || index.toString()}
