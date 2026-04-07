@@ -68,11 +68,11 @@ export default function MapScreen({ route }) {
           <Marker
             key={index}
             coordinate={{
-              latitude: school.latitude || 22.3964,
-              longitude: school.longitude || 114.1095,
+              latitude: parseFloat(school.LATITUDE) || 22.3964,
+              longitude: parseFloat(school.LONGITUDE) || 114.1095,
             }}
-            title={school.school_name}
-            description={school.address}
+            title={language === 'zh' ? school['中文名稱'] : school['ENGLISH NAME']}
+            description={language === 'zh' ? school['中文地址'] : school['ENGLISH ADDRESS']}
           />
         ))}
 
