@@ -13,7 +13,6 @@ export default function MapScreen({ route }) {
   const [userLocation, setUserLocation] = useState(null);
 
   useEffect(() => {
-    // 延遲執行，確保 Activity 已經掛載
     const timer = setTimeout(() => {
       getLocation();
     }, 1000);
