@@ -1,12 +1,9 @@
-import React, { useContext } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useContext, useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Alert } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
-import MapViewDirections from 'react-native-maps-directions';
 import * as Location from 'expo-location';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
-
-const GOOGLE_MAPS_API_KEY = 'AIzaSyDxFfFC6vBzAwCAbAA8cQ8ay2O-3hPRL1w';
 
 export default function MapScreen({ route }) {
   const { language } = useContext(LanguageContext);
@@ -40,8 +37,10 @@ export default function MapScreen({ route }) {
       <Text style={styles.title}>{translations[language].mapTitle}</Text>
       <MapView
         style={styles.map}
+        showsUserLocation={true}
+        showsMyLocationButton={true}
         initialRegion={{
-          latitude: 22.3964, // Hong Kong center
+          latitude: 22.3964,
           longitude: 114.1095,
           latitudeDelta: 0.5,
           longitudeDelta: 0.5,
