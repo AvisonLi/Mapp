@@ -1,11 +1,44 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
 
 export default function DetailsScreen({ route }) {
   const { language } = useContext(LanguageContext);
   const { school } = route.params;
+
+  // Track when user views this school
+  useEffect(() => {
+    const addToRecentlyReviewed = async () => {
+      try {
+        const stored = await AsyncStorage.getItem('recentlyReviewed');
+        let recentlyReviewed = stored ? JSON.parse(stored) : [];
+
+        // Remove existing entry for this school (if any)
+        recentlyReviewed = recentlyReviewed.filter(
+          item => item.school["SCHOOL NO."] !== school["SCHOOL NO."]
+        );
+
+        // Add school to the beginning with timestamp
+        recentlyReviewed.unshift({
+          school: school,
+          timestamp: Date.now(),
+        });
+
+        // Keep only the most recent 20 schools
+        if (recentlyReviewed.length > 20) {
+          recentlyReviewed = recentlyReviewed.slice(0, 20);
+        }
+
+        await AsyncStorage.setItem('recentlyReviewed', JSON.stringify(recentlyReviewed));
+      } catch (error) {
+        console.error("Error saving to recently reviewed:", error);
+      }
+    };
+
+    addToRecentlyReviewed();
+  }, [school]);
 
   // Pick fields based on language
   const name = language === 'en' ? school["ENGLISH NAME"] : school["中文名稱"];

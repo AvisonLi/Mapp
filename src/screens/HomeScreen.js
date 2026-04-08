@@ -170,6 +170,13 @@ const toggleFavourite = async (school) => {
 
       <TouchableOpacity
         style={styles.navButton}
+        onPress={() => navigation.navigate('RecentlyReviewed')}
+      >
+        <Text style={styles.navText}>{translations[language].recentlyReviewed}</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.navButton}
         onPress={() => navigation.navigate('Map', { schools })}
       >
         <Text style={styles.navText}>{translations[language].mapTitle}</Text>
