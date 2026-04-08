@@ -5,7 +5,7 @@ import { Picker } from '@react-native-picker/picker';
 import HomeScreen from '../screens/HomeScreen';
 import DetailsScreen from '../screens/DetailsScreen';
 import FavouritesScreen from '../screens/FScreen';
-import RecentlyReviewedScreen from '../screens/RecentlyReviewedScreen';
+import RecentlyReviewedScreen from '../screens/RecentlyViewedScreen';  // ← Fixed import path
 import MapScreen from '../screens/MapScreen';
 import translations from '../utils/i18n';
 import { LanguageContext } from '../utils/LanguageContext';
@@ -39,10 +39,26 @@ export default function AppNavigator() {
           }}
         >
           <Stack.Screen name="Home" component={HomeScreen} options={{ title: '' }} />
-          <Stack.Screen name="Details" component={DetailsScreen} options={{ title: translations[language].detailsTitle }} />
-          <Stack.Screen name="Favourites" component={FavouritesScreen} options={{ title: translations[language].favourites }} />
-          <Stack.Screen name="RecentlyReviewed" component={RecentlyReviewedScreen} options={{ title: translations[language].recentlyReviewed }} />
-          <Stack.Screen name="Map" component={MapScreen} options={{ title: translations[language].mapTitle }} />
+          <Stack.Screen 
+            name="Details" 
+            component={DetailsScreen} 
+            options={{ title: translations[language].detailsTitle }} 
+          />
+          <Stack.Screen 
+            name="Favourites" 
+            component={FavouritesScreen} 
+            options={{ title: translations[language].favourites }} 
+          />
+          <Stack.Screen 
+            name="RecentlyReviewed" 
+            component={RecentlyReviewedScreen} 
+            options={{ title: translations[language].recentlyReviewed }} 
+          />
+          <Stack.Screen 
+            name="Map" 
+            component={MapScreen} 
+            options={{ title: translations[language].mapTitle }} 
+          />
         </Stack.Navigator>
       </NavigationContainer>
     </LanguageContext.Provider>
@@ -60,9 +76,8 @@ const styles = StyleSheet.create({
   },
   picker: {
     height: 55,
-    fontSize: 5,
+    fontSize: 14,
     width: '100%',
     color: '#000',
   },
 });
-

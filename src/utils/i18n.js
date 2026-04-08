@@ -1,6 +1,6 @@
 export default {
   en: {
-    name:"ENGLISH NAME",
+    name: "ENGLISH NAME",
     favourites: "Favourites",
     recentlyReviewed: "Recently Reviewed",
     mapTitle: "School Map",
@@ -18,7 +18,7 @@ export default {
     clearHistory: "Clear All History",
   },
   "zh-hant": {
-    name:"中文名稱",
+    name: "中文名稱",
     favourites: "我的最愛",
     recentlyReviewed: "最近瀏覽",
     mapTitle: "學校地圖",
@@ -36,7 +36,7 @@ export default {
     clearHistory: "清除全部紀錄",
   },
   "zh-hans": {
-    name:"中文名称",
+    name: "中文名称",
     favourites: "我的收藏",
     recentlyReviewed: "最近浏览",
     mapTitle: "学校地图",
@@ -54,4 +54,3 @@ export default {
     clearHistory: "清除全部记录",
   },
 };
-

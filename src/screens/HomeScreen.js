@@ -38,8 +38,6 @@ export default function HomeScreen({ navigation }) {
     loadFavourites();
   }, []);
 
-
-
   const handleSortChange = (criteria) => {
     setSortBy(criteria);
     let sorted = [...schools];
@@ -51,24 +49,21 @@ export default function HomeScreen({ navigation }) {
     setSchools(sorted);
   };
 
+  const toggleFavourite = async (school) => {
+    let updated;
+    if (favourites.find(fav => fav["SCHOOL NO."] === school["SCHOOL NO."])) {
+      updated = favourites.filter(fav => fav["SCHOOL NO."] !== school["SCHOOL NO."]);
+    } else {
+      updated = [...favourites, school];
+    }
+    setFavourites(updated);
 
-const toggleFavourite = async (school) => {
-  let updated;
-  if (favourites.find(fav => fav["SCHOOL NO."] === school["SCHOOL NO."])) {
-    updated = favourites.filter(fav => fav["SCHOOL NO."] !== school["SCHOOL NO."]);
-  } else {
-    updated = [...favourites, school];
-  }
-  setFavourites(updated);
-
-  try {
-    await AsyncStorage.setItem('favourites', JSON.stringify(updated));
-  } catch (error) {
-    console.error("Error saving favourites:", error);
-  }
-};
-
-
+    try {
+      await AsyncStorage.setItem('favourites', JSON.stringify(updated));
+    } catch (error) {
+      console.error("Error saving favourites:", error);
+    }
+  };
 
   const filteredSchools = schools.filter((school) => {
     const query = searchQuery.toLowerCase();
@@ -98,28 +93,28 @@ const toggleFavourite = async (school) => {
         <TouchableOpacity
           onPress={() => navigation.navigate('Details', { school: item })}
         >
-<Text style={styles.schoolName}>
-  {language === 'en'
-    ? `Name: ${item["ENGLISH NAME"] || "N/A"}`
-    : `名稱: ${item["中文名稱"] || "N/A"}`}
-</Text>
+          <Text style={styles.schoolName}>
+            {language === 'en'
+              ? `Name: ${item["ENGLISH NAME"] || "N/A"}`
+              : `名稱: ${item["中文名稱"] || "N/A"}`}
+          </Text>
 
-<Text style={styles.schoolInfo}>
-  {language === 'en'
-    ? `District: ${item["DISTRICT"] || "N/A"}`
-    : `分區: ${item["分區"] || "N/A"}`}
-</Text>
+          <Text style={styles.schoolInfo}>
+            {language === 'en'
+              ? `District: ${item["DISTRICT"] || "N/A"}`
+              : `分區: ${item["分區"] || "N/A"}`}
+          </Text>
 
           <Text style={styles.schoolInfo}>
             {language === 'en'
               ? `Address: ${item["ENGLISH ADDRESS"]}`
               : `地址: ${item["中文地址"]}`}
           </Text>
-         <Text style={styles.schoolInfo}>
-           {language === 'en'
-             ? `Telephone: ${item["TELEPHONE"] || "N/A"}`
-             : `電話: ${item["電話"] || item["TELEPHONE"] || "N/A"}`}
-         </Text>
+          <Text style={styles.schoolInfo}>
+            {language === 'en'
+              ? `Telephone: ${item["TELEPHONE"] || "N/A"}`
+              : `電話: ${item["電話"] || item["TELEPHONE"] || "N/A"}`}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => toggleFavourite(item)}>
@@ -133,7 +128,6 @@ const toggleFavourite = async (school) => {
 
   return (
     <View style={styles.container}>
-      {/* Search bar */}
       <TextInput
         style={styles.searchBar}
         placeholder={
@@ -145,12 +139,10 @@ const toggleFavourite = async (school) => {
         onChangeText={setSearchQuery}
       />
 
-      {/* Category Picker */}
       <View style={styles.pickerContainer}>
         <Picker
           selectedValue={category}
           onValueChange={(value) => setCategory(value)}
-          itemStyle={styles.pickerItem}
           style={styles.picker}
           dropdownIconColor="#000"
         >
@@ -228,7 +220,7 @@ const styles = StyleSheet.create({
   },
   picker: {
     height: 55,
-    fontSize: 5,
+    fontSize: 14,
     width: '100%',
     color: '#000',
   },
