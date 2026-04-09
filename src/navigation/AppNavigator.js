@@ -5,7 +5,7 @@ import { Picker } from '@react-native-picker/picker';
 import HomeScreen from '../screens/HomeScreen';
 import DetailsScreen from '../screens/DetailsScreen';
 import FavouritesScreen from '../screens/FScreen';
-import RecentlyReviewedScreen from '../screens/RecentlyViewedScreen';  // ← Fixed import path
+import RecentlyReviewedScreen from '../screens/RecentlyViewedScreen';  
 import MapScreen from '../screens/MapScreen';
 import translations from '../utils/i18n';
 import { LanguageContext } from '../utils/LanguageContext';
