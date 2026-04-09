@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import MapView, { Marker } from 'react-native-maps';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
+import { Linking } from 'react-native';
 
 export default function DetailsScreen({ route }) {
   const { language } = useContext(LanguageContext);
@@ -95,8 +96,16 @@ export default function DetailsScreen({ route }) {
       {/* Contact */}
       <Text style={styles.info}>{translations[language].telephone}: {school["TELEPHONE"]}</Text>
       <Text style={styles.info}>Fax: {school["FAX NUMBER"]}</Text>
-      <Text style={styles.info}>Website: {school["WEBSITE"]}</Text>
-
+      <Text
+  style={[styles.info, styles.link]}
+  onPress={() => {
+    if (school["WEBSITE"]) {
+      Linking.openURL(school["WEBSITE"]);
+    }
+  }}
+>
+  Website: {school["WEBSITE"]}
+</Text>
       {/* Other details */}
       <Text style={styles.info}>Finance Type: {finance}</Text>
       <Text style={styles.info}>School Level: {level}</Text>
