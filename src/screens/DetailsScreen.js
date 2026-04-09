@@ -13,7 +13,6 @@ export default function DetailsScreen({ route }) {
   const lat = parseFloat(school["LATITUDE"]) || 22.3964;
   const lng = parseFloat(school["LONGITUDE"]) || 114.1095;
 
-  // Track when user views this school
   useEffect(() => {
     const addToRecentlyReviewed = async () => {
       try {
@@ -25,13 +24,11 @@ export default function DetailsScreen({ route }) {
           item => item.school["SCHOOL NO."] !== school["SCHOOL NO."]
         );
 
-        // Add school to the beginning with timestamp
         recentlyReviewed.unshift({
           school: school,
           timestamp: Date.now(),
         });
 
-        // Keep only the most recent 20 schools
         if (recentlyReviewed.length > 20) {
           recentlyReviewed = recentlyReviewed.slice(0, 20);
         }
@@ -45,7 +42,6 @@ export default function DetailsScreen({ route }) {
     addToRecentlyReviewed();
   }, [school]);
 
-  // Pick fields based on language
   const name = language === 'en' ? school["ENGLISH NAME"] : school["中文名稱"];
   const category = language === 'en' ? school["ENGLISH CATEGORY"] : school["中文類別"];
   const address = language === 'en' ? school["ENGLISH ADDRESS"] : school["中文地址"];
@@ -58,10 +54,8 @@ export default function DetailsScreen({ route }) {
 
   return (
     <ScrollView style={styles.container}>
-      {/* School name */}
       <Text style={styles.name}>{name}</Text>
 
-      {/* Mini Map */}
       <View style={styles.mapContainer}>
         <MapView
           style={styles.map}
@@ -83,17 +77,9 @@ export default function DetailsScreen({ route }) {
           />
         </MapView>
       </View>
-
-      {/* Category */}
       <Text style={styles.info}>{translations[language].name}: {category}</Text>
-
-      {/* Address */}
       <Text style={styles.info}>{translations[language].address}: {address}</Text>
-
-      {/* District */}
       <Text style={styles.info}>{translations[language].district}: {district}</Text>
-
-      {/* Contact */}
       <Text style={styles.info}>{translations[language].telephone}: {school["TELEPHONE"]}</Text>
       <Text style={styles.info}>Fax: {school["FAX NUMBER"]}</Text>
       <Text
@@ -106,7 +92,6 @@ export default function DetailsScreen({ route }) {
 >
   Website: {school["WEBSITE"]}
 </Text>
-      {/* Other details */}
       <Text style={styles.info}>Finance Type: {finance}</Text>
       <Text style={styles.info}>School Level: {level}</Text>
       <Text style={styles.info}>Students Gender: {gender}</Text>
