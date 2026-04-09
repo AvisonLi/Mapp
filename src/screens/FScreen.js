@@ -43,7 +43,6 @@ export default function FavouritesScreen({ navigation }) {
         <Text style={styles.schoolInfo}>{translations[language].telephone}: {item["TELEPHONE"]}</Text>
       </TouchableOpacity>
 
-      {/* Unfavourite button */}
       <TouchableOpacity onPress={() => removeFavourite(item["SCHOOL NO."])}>
         <Text style={styles.unfav}>✕ {translations[language].removeFav}</Text>
       </TouchableOpacity>

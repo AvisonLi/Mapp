@@ -13,7 +13,6 @@ export default function HomeScreen({ navigation }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [favourites, setFavourites] = useState([]);
 
-  // Filter states
   const [filters, setFilters] = useState({
     category: 'all',
     finance: 'all',
@@ -76,7 +75,7 @@ export default function HomeScreen({ navigation }) {
 
   const applyFilters = (newFilters) => {
     setFilters(newFilters);
-    setShowFilter(false);   // This ensures the filter closes after applying
+    setShowFilter(false);
   };
 
   const filteredSchools = schools.filter((school) => {
@@ -135,7 +134,6 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* Search Bar */}
       <TextInput
         style={styles.searchBar}
         placeholder={
@@ -145,7 +143,6 @@ export default function HomeScreen({ navigation }) {
         onChangeText={setSearchQuery}
       />
 
-      {/* Filter Button */}
       <TouchableOpacity style={styles.filterButton} onPress={() => setShowFilter(true)}>
         <Text style={styles.filterButtonText}>
           {language === 'en' ? 'Filter' : '篩選'}

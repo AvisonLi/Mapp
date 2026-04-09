@@ -35,7 +35,6 @@ export default function FilterScreen({
     'PRIVATE INDEPENDENT SCH SCHEME': '私立獨立學校計劃',
   };
 
-  // Session options
   const sessionOptions = [
     { labelEn: 'All', labelHant: '全部', labelHans: '全部', value: 'all' },
     { labelEn: 'A.M.', labelHant: '上午', labelHans: '上午', value: 'A.M.' },

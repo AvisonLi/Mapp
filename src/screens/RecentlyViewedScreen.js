@@ -20,7 +20,7 @@ export default function RecentlyReviewedScreen({ navigation }) {
       const stored = await AsyncStorage.getItem('recentlyReviewed');
       if (stored) {
         const parsed = JSON.parse(stored);
-        // Sort by timestamp, most recent first
+
         const sorted = parsed.sort((a, b) => b.timestamp - a.timestamp);
         setRecentlyReviewed(sorted);
       }

@@ -19,7 +19,6 @@ export default function DetailsScreen({ route }) {
         const stored = await AsyncStorage.getItem('recentlyReviewed');
         let recentlyReviewed = stored ? JSON.parse(stored) : [];
 
-        // Remove existing entry for this school (if any)
         recentlyReviewed = recentlyReviewed.filter(
           item => item.school["SCHOOL NO."] !== school["SCHOOL NO."]
         );
