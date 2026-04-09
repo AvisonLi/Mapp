@@ -16,7 +16,7 @@ export default function FilterScreen({
     finance: currentFilters?.finance || 'all',
     gender: currentFilters?.gender || 'all',
     session: currentFilters?.session || 'all',
-    religion: currentFilters?.religion || 'all',   // kept in state
+    religion: currentFilters?.religion || 'all',   
   });
 
   const [activeSection, setActiveSection] = useState(null);
@@ -25,7 +25,6 @@ export default function FilterScreen({
   const isChinese = language === 'zh-hant' || language === 'zh-hans';
   const isHant = language === 'zh-hant';
 
-  // Finance translations
   const financeTranslate = {
     'AIDED': '資助',
     'CAPUT': '按位津貼',
@@ -45,7 +44,6 @@ export default function FilterScreen({
     { labelEn: 'Evening', labelHant: '夜校', labelHans: '夜校', value: 'EVENING' },
   ];
 
-  // Religion options (kept but not used in UI)
   const religionOptions = [
     { labelEn: 'All', labelHant: '全部', labelHans: '全部', value: 'all' },
     { labelEn: 'Catholic', labelHant: '天主教', labelHans: '天主教', value: 'CATHOLIC' },
@@ -54,7 +52,6 @@ export default function FilterScreen({
     { labelEn: 'No Religion', labelHant: '無宗教', labelHans: '无宗教', value: 'NIL' },
   ];
 
-  // Load unique finance types
   useEffect(() => {
     if (schools.length === 0) return;
     const uniqueFinance = [...new Set(
@@ -63,7 +60,6 @@ export default function FilterScreen({
     setFinanceOptions(uniqueFinance);
   }, [schools]);
 
-  // Reset filters when modal reopens
   useEffect(() => {
     setLocalFilters({
       category: currentFilters?.category || 'all',
@@ -99,7 +95,6 @@ export default function FilterScreen({
     return val;
   };
 
-  // Filtering logic (religion still applied)
   const filteredCount = schools.filter(school => {
     const matchesCategory = localFilters.category === 'all' ||
       (localFilters.category === 'kindergarten' && school["SCHOOL LEVEL"] === "KINDERGARTEN") ||
@@ -196,42 +191,27 @@ export default function FilterScreen({
         </View>
 
         <ScrollView style={styles.content}>
-          {/* Category */}
           <TouchableOpacity style={styles.filterRow} onPress={() => setActiveSection(activeSection === 'category' ? null : 'category')}>
             <Text style={styles.label}>{isChinese ? '學校類型' : 'School Level'}</Text>
             <Text style={styles.value}>{getDisplayValue('category')} ›</Text>
           </TouchableOpacity>
           {activeSection === 'category' && <View style={styles.listContainer}>{renderOptions('category')}</View>}
-
-          {/* Finance */}
           <TouchableOpacity style={styles.filterRow} onPress={() => setActiveSection(activeSection === 'finance' ? null : 'finance')}>
             <Text style={styles.label}>{isChinese ? '資助種類' : 'Finance Type'}</Text>
             <Text style={styles.value}>{getDisplayValue('finance')} ›</Text>
           </TouchableOpacity>
           {activeSection === 'finance' && <View style={styles.listContainer}>{renderOptions('finance')}</View>}
-
-          {/* Gender */}
           <TouchableOpacity style={styles.filterRow} onPress={() => setActiveSection(activeSection === 'gender' ? null : 'gender')}>
             <Text style={styles.label}>{isChinese ? '就讀學生性別' : 'Students Gender'}</Text>
             <Text style={styles.value}>{getDisplayValue('gender')} ›</Text>
           </TouchableOpacity>
           {activeSection === 'gender' && <View style={styles.listContainer}>{renderOptions('gender')}</View>}
-
-          {/* Session */}
           <TouchableOpacity style={styles.filterRow} onPress={() => setActiveSection(activeSection === 'session' ? null : 'session')}>
             <Text style={styles.label}>{isChinese ? '學校授課時間' : 'Session'}</Text>
             <Text style={styles.value}>{getDisplayValue('session')} ›</Text>
           </TouchableOpacity>
           {activeSection === 'session' && <View style={styles.listContainer}>{renderOptions('session')}</View>}
 
-          {/* Religion - Made invisible (commented out) */}
-          {/*
-          <TouchableOpacity style={styles.filterRow} onPress={() => setActiveSection(activeSection === 'religion' ? null : 'religion')}>
-            <Text style={styles.label}>{isChinese ? '宗教' : 'Religion'}</Text>
-            <Text style={styles.value}>{getDisplayValue('religion')} ›</Text>
-          </TouchableOpacity>
-          {activeSection === 'religion' && <View style={styles.listContainer}>{renderOptions('religion')}</View>}
-          */}
         </ScrollView>
 
         <View style={styles.bottomBar}>
@@ -250,7 +230,6 @@ export default function FilterScreen({
   );
 }
 
-// Keep the same styles as before
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   header: {
