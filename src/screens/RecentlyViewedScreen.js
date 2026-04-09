@@ -9,7 +9,6 @@ export default function RecentlyReviewedScreen({ navigation }) {
   const { language } = useContext(LanguageContext);
   const [recentlyReviewed, setRecentlyReviewed] = useState([]);
 
-  // Reload data when screen comes into focus
   useFocusEffect(
     React.useCallback(() => {
       loadRecentlyReviewed();
