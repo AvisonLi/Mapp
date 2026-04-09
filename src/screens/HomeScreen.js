@@ -74,13 +74,11 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
-  // Apply filters from FilterScreen and close modal
   const applyFilters = (newFilters) => {
     setFilters(newFilters);
     setShowFilter(false);   // This ensures the filter closes after applying
   };
 
-  // Main filtering logic
   const filteredSchools = schools.filter((school) => {
     const query = searchQuery.toLowerCase();
 
@@ -91,14 +89,11 @@ export default function HomeScreen({ navigation }) {
       (school["DISTRICT"] || "").toLowerCase().includes(query) ||
       (school["分區"] || "").includes(searchQuery);
 
-    // Category (School Level)
     const matchesCategory =
       filters.category === 'all' ||
       (filters.category === 'kindergarten' && school["SCHOOL LEVEL"] === "KINDERGARTEN") ||
       (filters.category === 'primary' && school["SCHOOL LEVEL"] === "PRIMARY") ||
       (filters.category === 'secondary' && school["SCHOOL LEVEL"] === "SECONDARY");
-
-    // Other filters
     const matchesFinance = filters.finance === 'all' || school["FINANCE TYPE"] === filters.finance;
     const matchesGender = filters.gender === 'all' || school["STUDENTS GENDER"] === filters.gender;
     const matchesSession = filters.session === 'all' || school["SESSION"] === filters.session;
@@ -157,8 +152,6 @@ export default function HomeScreen({ navigation }) {
         </Text>
         <Text style={styles.filterIcon}>▼</Text>
       </TouchableOpacity>
-
-      {/* Navigation Buttons */}
       <TouchableOpacity
         style={styles.navButton}
         onPress={() => navigation.navigate('Favourites', { favourites })}
@@ -180,7 +173,6 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.navText}>{translations[language].mapTitle}</Text>
       </TouchableOpacity>
 
-      {/* Sort Buttons */}
       <View style={styles.segmentRow}>
         <TouchableOpacity
           style={[styles.segmentButton, sortBy === 'name' && styles.segmentActive]}
@@ -203,7 +195,6 @@ export default function HomeScreen({ navigation }) {
         contentContainerStyle={{ paddingBottom: 20 }}
       />
 
-      {/* Filter Modal */}
       <FilterScreen
         visible={showFilter}
         onClose={() => setShowFilter(false)}
