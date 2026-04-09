@@ -1,12 +1,16 @@
 import React, { useContext, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MapView, { Marker } from 'react-native-maps';
 import { LanguageContext } from '../utils/LanguageContext';
 import translations from '../utils/i18n';
 
 export default function DetailsScreen({ route }) {
   const { language } = useContext(LanguageContext);
   const { school } = route.params;
+
+  const lat = parseFloat(school["LATITUDE"]) || 22.3964;
+  const lng = parseFloat(school["LONGITUDE"]) || 114.1095;
 
   // Track when user views this school
   useEffect(() => {
@@ -56,6 +60,29 @@ export default function DetailsScreen({ route }) {
       {/* School name */}
       <Text style={styles.name}>{name}</Text>
 
+      {/* Mini Map */}
+      <View style={styles.mapContainer}>
+        <MapView
+          style={styles.map}
+          initialRegion={{
+            latitude: lat,
+            longitude: lng,
+            latitudeDelta: 0.005,
+            longitudeDelta: 0.005,
+          }}
+          scrollEnabled={false}
+          zoomEnabled={false}
+          pitchEnabled={false}
+          rotateEnabled={false}
+        >
+          <Marker
+            coordinate={{ latitude: lat, longitude: lng }}
+            title={name}
+            description={address}
+          />
+        </MapView>
+      </View>
+
       {/* Category */}
       <Text style={styles.info}>{translations[language].name}: {category}</Text>
 
@@ -77,9 +104,6 @@ export default function DetailsScreen({ route }) {
       <Text style={styles.info}>Session: {session}</Text>
       <Text style={styles.info}>Religion: {religion}</Text>
 
-      {/* Coordinates */}
-      <Text style={styles.info}>Latitude: {school["LATITUDE"]}</Text>
-      <Text style={styles.info}>Longitude: {school["LONGITUDE"]}</Text>
     </ScrollView>
   );
 }
@@ -87,5 +111,14 @@ export default function DetailsScreen({ route }) {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },
   name: { fontSize: 18, fontWeight: 'bold', marginBottom: 8 },
+    mapContainer: {
+    height: 200,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginBottom: 16,
+  },
+  map: {
+    ...StyleSheet.absoluteFillObject,
+  },
   info: { fontSize: 14, marginBottom: 6 },
 });
