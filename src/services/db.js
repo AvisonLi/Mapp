@@ -1,6 +1,5 @@
 import SQLite from 'react-native-sqlite-2';
 
-// Open or create the database
 const db = SQLite.openDatabase('schools.db', '1.0', 'SchoolsDB', 200000);
 
 export const initDB = () => {
